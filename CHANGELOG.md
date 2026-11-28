@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1] - 2026-11-28
+
+- GitHub Action is listed on the Marketplace as **hookprobe scan** (the name "hookprobe" belongs to an
+  existing GitHub organization, which Marketplace does not allow). Usage is unchanged:
+  `uses: KaanKaya17/hookprobe@v0.1.1`. No code changes.
+
 ## [0.1.0] - 2026-11-28
 
 First release.

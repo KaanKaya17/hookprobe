@@ -1,6 +1,6 @@
 {
   "name": "hookprobe",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Check what a repository makes your AI coding agent do before you open it: hooks that run downloaded code, allow-all permissions, redirected API traffic, unpinned MCP servers, hidden instructions and secrets in Claude Code, Cursor, VS Code/Copilot, Gemini, Windsurf and Cline config. Plus a Claude Code guard that stops the agent from poisoning its own config. Zero dependencies.",
   "type": "module",
   "bin": {

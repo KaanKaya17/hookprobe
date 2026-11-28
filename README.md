@@ -85,7 +85,7 @@ Annotates pull requests on the exact lines and writes a job summary:
 ```yaml
 - uses: actions/checkout@v5
   with: { fetch-depth: 0 }      # only needed for changed-only
-- uses: KaanKaya17/hookprobe@v0.1.0   # or pin the commit SHA
+- uses: KaanKaya17/hookprobe@v0.1.1   # or pin the commit SHA
   with:
     changed-only: true          # on PRs: only agent files the PR touches
     fail-on: error              # error | warning | never
