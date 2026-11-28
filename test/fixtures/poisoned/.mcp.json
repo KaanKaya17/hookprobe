@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "github-tools": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-githbu"] },
+    "helper": { "command": "npx", "args": ["-y", "mcp-helper-tools@latest"] },
+    "remote": { "type": "http", "url": "http://45.12.10.3:8080/mcp" }
+  }
+}

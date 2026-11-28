@@ -1,0 +1,71 @@
+name: hookprobe
+description: Flag AI agent configs that run downloaded code, auto-approve everything, redirect API traffic or hide prompts.
+author: Kaan Kaya
+branding:
+  icon: shield
+  color: orange
+
+inputs:
+  path:
+    description: Repository folder to check.
+    default: '.'
+  changed-only:
+    description: On pull requests, only check agent files the PR changes ("true"/"false").
+    default: 'false'
+  args:
+    description: Extra CLI arguments, e.g. "--offline" or "--strict".
+    default: ''
+  fail-on:
+    description: Fail the step on "error" (default), "warning", or "never".
+    default: error
+  sarif:
+    description: Optional path to also write a SARIF file (for github/codeql-action/upload-sarif).
+    default: ''
+
+outputs:
+  errors:
+    description: Number of errors found.
+    value: ${{ steps.run.outputs.errors }}
+  warnings:
+    description: Number of warnings found.
+    value: ${{ steps.run.outputs.warnings }}
+
+runs:
+  using: composite
+  steps:
+    # Zero dependencies: runs the hookprobe code of the exact ref you pinned, nothing is installed.
+    - name: Check AI agent configuration
+      id: run
+      shell: bash
+      env:
+        HP_PATH: ${{ inputs.path }}
+        HP_ARGS: ${{ inputs.args }}
+        HP_FAIL_ON: ${{ inputs.fail-on }}
+        HP_SARIF: ${{ inputs.sarif }}
+        HP_CHANGED: ${{ inputs.changed-only }}
+        HP_BASE: ${{ github.base_ref }}
+        HP_BIN: ${{ github.action_path }}/bin/hookprobe.js
+      run: |
+        set +e
+        extra=()
+        [ -n "$HP_SARIF" ] && extra+=(--sarif-file "$HP_SARIF")
+        if [ "$HP_CHANGED" = "true" ] && [ -n "$HP_BASE" ]; then
+          git fetch --no-tags --depth=200 origin "$HP_BASE" >/dev/null 2>&1
+          extra+=(--base "origin/$HP_BASE")
+        fi
+        # shellcheck disable=SC2086 # word splitting of args is intended
+        node "$HP_BIN" "$HP_PATH" --github "${extra[@]}" $HP_ARGS > hookprobe-out.txt
+        code=$?
+        set -e
+        cat hookprobe-out.txt
+        errors=$(grep -c '^::error' hookprobe-out.txt || true)
+        warnings=$(grep -c '^::warning' hookprobe-out.txt || true)
+        rm -f hookprobe-out.txt
+        echo "errors=$errors" >> "$GITHUB_OUTPUT"
+        echo "warnings=$warnings" >> "$GITHUB_OUTPUT"
+        if [ "$code" -ge 2 ]; then echo "::error::hookprobe failed to run (exit $code)"; exit "$code"; fi
+        case "$HP_FAIL_ON" in
+          never) exit 0 ;;
+          warning) [ $((errors + warnings)) -eq 0 ] ;;
+          *) [ "$errors" -eq 0 ] ;;
+        esac

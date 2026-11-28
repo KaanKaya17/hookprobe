@@ -1,0 +1,85 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: [20, 22, 24]
+        include:
+          - os: windows-latest
+            node: 22
+          - os: macos-latest
+            node: 22
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      # hookprobe checks its own repository (test fixtures are excluded by .hookprobeignore)
+      - run: node bin/hookprobe.js . --offline --strict
+
+  # the GitHub Action (uses: ./) on the poisoned and the clean sample
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: poisoned
+        uses: ./
+        with:
+          path: test/fixtures/poisoned
+          args: --offline
+          fail-on: never
+          sarif: hookprobe.sarif
+      - name: Outputs and SARIF
+        env:
+          ERRORS: ${{ steps.poisoned.outputs.errors }}
+        run: |
+          echo "errors=$ERRORS"
+          [ "$ERRORS" -ge 13 ] || { echo "expected the planted attacks to be found"; exit 1; }
+          node -e 'const s=JSON.parse(require("fs").readFileSync("hookprobe.sarif","utf8")); if (s.version!=="2.1.0" || !s.runs[0].results.length) throw new Error("bad SARIF")'
+      - name: fail-on=error fails the step
+        id: strict
+        continue-on-error: true
+        uses: ./
+        with:
+          path: test/fixtures/poisoned
+          args: --offline
+      - run: '[ "${{ steps.strict.outcome }}" = failure ] || { echo "fail-on=error did not fail"; exit 1; }'
+      - name: clean sample passes
+        uses: ./
+        with:
+          path: test/fixtures/clean
+          args: --offline
+
+  # install the packed tarball like `npx hookprobe` would, then use the installed binary
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: node test/package-smoke.mjs

@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # keeps the SHA-pinned actions current (the "# vX.Y.Z" comments are updated too)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

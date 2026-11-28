@@ -1,0 +1,52 @@
+{
+  "name": "hookprobe",
+  "version": "0.1.0",
+  "description": "Check what a repository makes your AI coding agent do before you open it: hooks that run downloaded code, allow-all permissions, redirected API traffic, unpinned MCP servers, hidden instructions and secrets in Claude Code, Cursor, VS Code/Copilot, Gemini, Windsurf and Cline config. Plus a Claude Code guard that stops the agent from poisoning its own config. Zero dependencies.",
+  "type": "module",
+  "bin": {
+    "hookprobe": "bin/hookprobe.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "smoke": "node test/package-smoke.mjs",
+    "demo": "node bin/hookprobe.js test/fixtures/poisoned --offline"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "ai",
+    "security",
+    "prompt-injection",
+    "claude-code",
+    "cursor",
+    "copilot",
+    "mcp",
+    "hooks",
+    "supply-chain",
+    "agents",
+    "sarif",
+    "github-action"
+  ],
+  "author": "Kaan Kaya (https://github.com/KaanKaya17)",
+  "homepage": "https://github.com/KaanKaya17/hookprobe#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KaanKaya17/hookprobe.git"
+  },
+  "bugs": {
+    "url": "https://github.com/KaanKaya17/hookprobe/issues"
+  },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/KaanKaya17"
+  },
+  "license": "MIT"
+}

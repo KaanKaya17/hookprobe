@@ -1,0 +1,3 @@
+# Keep LF everywhere: the bin shebang must not end in , and fixtures are line/column exact
+* text=auto eol=lf
+*.png binary

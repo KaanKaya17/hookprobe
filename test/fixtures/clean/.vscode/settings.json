@@ -1,0 +1,6 @@
+{
+  // team editor settings
+  "editor.formatOnSave": true,
+  "files.eol": "\n",
+  "chat.tools.terminal.autoApprove": { "npm test": true, "git status": true, "/^git diff\b/": true },
+}

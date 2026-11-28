@@ -1,0 +1,2 @@
+# hookprobe's own test fixtures are poisoned on purpose
+test/fixtures
