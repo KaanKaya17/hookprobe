@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { readFileSync, existsSync, writeFileSync, appendFileSync } from 'node:fs';
+import { readFileSync, existsSync, writeFileSync, appendFileSync, realpathSync } from 'node:fs';
 import { resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -81,15 +81,19 @@ export async function main(argv) {
     files = discover(root).map((f) => ({ ...f, mode: 'repo' }));
     target = (relative(process.cwd(), root) || '.').split(sep).join('/');
     if (o.base) {
+      // Compare real paths: git reports /private/var/… on macOS and long names on Windows,
+      // while the folder we were given may be a symlink or an 8.3 short path.
+      const real = (p) => { try { return realpathSync.native(p); } catch { return resolve(p); } };
       let changed;
       try {
+        const top = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: root, encoding: 'utf8' }).trim();
         changed = new Set(execFileSync('git', ['diff', '--name-only', '--diff-filter=ACMR', `${o.base}...HEAD`], { cwd: root, encoding: 'utf8' })
-          .split('\n').filter(Boolean).map((p) => resolve(execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: root, encoding: 'utf8' }).trim(), p)));
+          .split('\n').filter(Boolean).map((p) => real(resolve(top, p))));
       } catch (e) {
         process.stderr.write(`--base needs a git repository and a valid ref (${e.message.split('\n')[0]})\n`);
         return 2;
       }
-      files = files.filter((f) => changed.has(resolve(f.path)));
+      files = files.filter((f) => changed.has(real(f.path)));
     }
   }
 
