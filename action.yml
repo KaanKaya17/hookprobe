@@ -1,4 +1,4 @@
-name: hookprobe
+name: hookprobe scan
 description: Flag AI agent configs that run downloaded code, auto-approve everything, redirect API traffic or hide prompts.
 author: Kaan Kaya
 branding:
